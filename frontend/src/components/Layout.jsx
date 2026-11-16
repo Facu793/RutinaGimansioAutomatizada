@@ -4,10 +4,8 @@ import { useAuth } from '../auth/AuthContext'
 
 const enlaces = [
   ['/', 'Inicio'],
-  ['/alumnos', 'Alumnos'],
   ['/ejercicios', 'Ejercicios'],
   ['/categorias', 'Categorías'],
-  ['/plantillas', 'Plantillas'],
 ]
 
 export default function Layout() {

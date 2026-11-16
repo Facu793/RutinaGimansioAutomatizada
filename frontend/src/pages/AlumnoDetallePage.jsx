@@ -110,7 +110,6 @@ export default function AlumnoDetallePage() {
       </article>
       <div className="acciones">
         <Link className="btn btn-primary" to={`/rutinas/nueva?alumnoId=${alumno.id}`}>Nueva rutina</Link>
-        <Link className="btn btn-ghost" to={`/plantillas?alumnoId=${alumno.id}`}>Desde plantilla</Link>
         <Link className="btn btn-ghost" to={`/alumnos/${alumno.id}/rm`}>1RM</Link>
         <Link className="btn btn-ghost" to={`/alumnos/${alumno.id}/editar`}>Editar</Link>
         <button type="button" className="btn btn-danger" onClick={() => setConfirmar(true)}>Desactivar</button>

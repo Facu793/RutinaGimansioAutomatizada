@@ -162,6 +162,19 @@ h2 { margin: 0; }
 .autocomplete-lista button { width: 100%; text-align: left; background: #050505; color: var(--white); border: 0; padding: 12px; display: flex; justify-content: space-between; cursor: pointer; }
 .autocomplete-lista button:hover { background: #1a1a1a; }
 
+.inicio { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.inicio h2 { font-size: 1.7rem; letter-spacing: -0.03em; margin-bottom: 12px; }
+.inicio .acceso { min-height: 0; margin-bottom: 16px; }
+.inicio .card { margin-top: 0; }
+.nuevo-alumno { width: 100%; margin: 0 0 14px; }
+.listado-scroll { max-height: min(640px, calc(100vh - 250px)); overflow: auto; padding-bottom: 4px; }
+.listado-scroll.difumina {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 64px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 64px), transparent 100%);
+}
+.alumno-fila strong { font-size: 1.05rem; }
+a.btn-icono { text-decoration: none; }
+
 .login { min-height: 100vh; display: grid; place-items: center; }
 .login-card { width: min(440px, 100%); }
 .login-card h1 { color: var(--white); font-size: 2.4rem; }
@@ -174,7 +187,9 @@ h2 { margin: 0; }
   .menu-boton { display: inline-flex; background: var(--green); color: var(--black); border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 800; }
   .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--black); padding: 12px 16px 16px; border-bottom: 1px solid var(--line); }
   .nav.abierto { display: grid; }
-  .grilla, .dos, .tres { grid-template-columns: 1fr; }
+  .grilla, .dos, .tres, .inicio { grid-template-columns: 1fr; }
+  .inicio-alumnos { order: -1; }
+  .listado-scroll { max-height: 420px; }
   .barra { align-items: flex-start; }
   .contenido { width: min(1040px, calc(100% - 24px)); }
 }

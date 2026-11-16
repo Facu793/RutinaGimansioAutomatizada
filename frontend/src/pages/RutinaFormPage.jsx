@@ -45,27 +45,17 @@ export default function RutinaFormPage() {
   useEffect(() => {
     if (id) return undefined
     const desde = params.get('desde')
-    const plantillaId = params.get('plantillaId')
-    if (!desde && !plantillaId) return undefined
-    const pedido = desde
-      ? api(`/api/rutinas/${desde}`).then((rutina) => {
-        setAlumno({ id: rutina.alumnoId, nombre: rutina.alumnoNombre, apellido: rutina.alumnoApellido })
-        setNombre(`Copia de ${rutina.nombre}`.slice(0, 120))
-        setObjetivo(rutina.objetivo)
-        setFechaInicio(rutina.fechaInicio)
-        setFechaFin(rutina.fechaFin)
-        setObservaciones(rutina.observaciones || '')
-        setModulos(rutina.modulos.map(moduloDesdeApi))
-        setAviso('Esta es una copia. Al guardarla se crea una rutina nueva y la anterior queda igual.')
-      })
-      : api(`/api/plantillas/${plantillaId}`).then((plantilla) => {
-        setNombre(plantilla.nombre)
-        setObjetivo(plantilla.objetivo)
-        setObservaciones(plantilla.observaciones || '')
-        setModulos(plantilla.modulos.map(moduloDesdeApi))
-        setAviso('Sale de una plantilla. Guardar crea la rutina del alumno y no cambia la plantilla.')
-      })
-    pedido.catch((exception) => setError(exception.message))
+    if (!desde) return undefined
+    api(`/api/rutinas/${desde}`).then((rutina) => {
+      setAlumno({ id: rutina.alumnoId, nombre: rutina.alumnoNombre, apellido: rutina.alumnoApellido })
+      setNombre(`Copia de ${rutina.nombre}`.slice(0, 120))
+      setObjetivo(rutina.objetivo)
+      setFechaInicio(rutina.fechaInicio)
+      setFechaFin(rutina.fechaFin)
+      setObservaciones(rutina.observaciones || '')
+      setModulos(rutina.modulos.map(moduloDesdeApi))
+      setAviso('Esta es una copia. Al guardarla se crea una rutina nueva y la anterior queda igual.')
+    }).catch((exception) => setError(exception.message))
     return undefined
   }, [id, params])
 
@@ -126,7 +116,7 @@ export default function RutinaFormPage() {
   return (
     <section>
       <p className="eyebrow">Rutina</p>
-      <h1>{id ? 'Editar rutina' : params.get('desde') ? 'Duplicar rutina' : params.get('plantillaId') ? 'Rutina desde plantilla' : 'Nueva rutina'}</h1>
+      <h1>{id ? 'Editar rutina' : params.get('desde') ? 'Duplicar rutina' : 'Nueva rutina'}</h1>
       <Aviso>{aviso}</Aviso>
       <form onSubmit={enviar} className="rutina-form">
         <Aviso tipo="error">{error}</Aviso>
