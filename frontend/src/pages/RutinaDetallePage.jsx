@@ -3,9 +3,11 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, descargar } from '../api/client'
 import { Aviso, Confirmacion } from '../components/ui'
 import { fechaLocal, textoTiempo } from '../utils/formato'
+import { leerEscalera, textoEscalon } from '../utils/escalera'
 import { enlaceWhatsapp, mensajeRutina } from '../utils/whatsapp'
 
 function textoEjercicio(ejercicio) {
+  if (ejercicio.escalera) return 'Escalera'
   if (ejercicio.modalidad === 'REPETICIONES') {
     const carga = ejercicio.porcentajeRm ? ` · ${ejercicio.porcentajeRm}%` : ''
     return `${ejercicio.repeticiones} repeticiones${carga}`
@@ -119,6 +121,14 @@ export default function RutinaDetallePage() {
                 <div>
                   <strong>{ejercicio.orden}. {ejercicio.ejercicioNombre}</strong>
                   <span>{ejercicio.categoriaNombre} · {textoEjercicio(ejercicio)}</span>
+                  {ejercicio.escalera ? (
+                    <ul className="escalones">
+                      {leerEscalera(ejercicio.escalera, ejercicio.modalidad)?.map((escalon, posicion) => (
+                        <li key={posicion}>{textoEscalon(escalon, ejercicio.modalidad, ejercicio.rmEscalera)}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {ejercicio.observaciones ? <span>Obs.: {ejercicio.observaciones}</span> : null}
                 </div>
                 {ejercicio.pesoCalculado != null ? <span className="banderin">{ejercicio.pesoCalculado} kg</span> : null}
               </li>

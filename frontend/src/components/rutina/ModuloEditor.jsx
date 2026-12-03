@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
 import AutocompletarEjercicio from '../AutocompletarEjercicio'
 import { CamposSegundos, Campo } from '../ui'
+import { ejemploEscalera, escaleraParaApi, leerEscalera, textoEscalon } from '../../utils/escalera'
 import { textoTiempo } from '../../utils/formato'
 
 function lineaVacia() {
@@ -17,15 +18,32 @@ function lineaVacia() {
     unidadDistancia: 'KILOMETROS',
     porcentajeRm: '',
     pesoCalculado: null,
+    esEscalera: false,
+    escalera: '',
+    observaciones: '',
     advertencia: '',
   }
+}
+
+// Enter pasa al campo siguiente en lugar de guardar la rutina.
+function alPresionarEnter(event, selector) {
+  if (event.key !== 'Enter') return
+  event.preventDefault()
+  event.currentTarget.closest(selector.dentro)?.querySelector(selector.destino)?.focus()
 }
 
 function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar }) {
   const [calculo, setCalculo] = useState({ peso: linea.pesoCalculado, advertencia: linea.advertencia || '' })
 
+  const [recienActivada, setRecienActivada] = useState(false)
+  const { esEscalera } = linea
+  const escalones = esEscalera ? escalonesDe(linea) : []
+  const ejemplo = ejemploEscalera(linea.modalidad)
+  // Con 100% el cálculo devuelve el RM: una sola consulta sirve para todos los escalones.
+  const porcentaje = esEscalera ? '100' : linea.porcentajeRm
+
   useEffect(() => {
-    if (!alumnoId || !linea.ejercicioId || linea.modalidad !== 'REPETICIONES' || linea.porcentajeRm === '') {
+    if (!alumnoId || !linea.ejercicioId || (!esEscalera && linea.modalidad !== 'REPETICIONES') || porcentaje === '') {
       setCalculo({ peso: null, advertencia: '' })
       return undefined
     }
@@ -34,7 +52,7 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
       try {
         const resultado = await api(`/api/alumnos/${alumnoId}/rm/calculo`, {
           method: 'POST',
-          body: JSON.stringify({ ejercicioId: linea.ejercicioId, porcentaje: Number(linea.porcentajeRm) }),
+          body: JSON.stringify({ ejercicioId: linea.ejercicioId, porcentaje: Number(porcentaje) }),
         })
         if (!cancelado) {
           setCalculo({ peso: resultado.pesoCalculado ?? null, advertencia: '' })
@@ -49,7 +67,7 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
       cancelado = true
       clearTimeout(timer)
     }
-  }, [alumnoId, linea.ejercicioId, linea.modalidad, linea.porcentajeRm])
+  }, [alumnoId, linea.ejercicioId, linea.modalidad, esEscalera, porcentaje])
 
   return (
     <article className="linea">
@@ -58,7 +76,7 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
           <strong>{linea.ejercicioNombre || 'Ejercicio sin elegir'}</strong>
           <span>{linea.categoriaNombre}</span>
         </div>
-        {calculo.peso != null ? <span className="banderin">{calculo.peso} kg</span> : null}
+        {calculo.peso != null && !esEscalera ? <span className="banderin">{calculo.peso} kg</span> : null}
       </header>
       <Campo label="Modalidad">
         <select value={linea.modalidad} onChange={(event) => onChange({ ...linea, modalidad: event.target.value })}>
@@ -67,7 +85,46 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
           <option value="DISTANCIA">Distancia</option>
         </select>
       </Campo>
-      {linea.modalidad === 'REPETICIONES' ? (
+      <label className="opcion">
+        <input
+          type="checkbox"
+          checked={linea.esEscalera}
+          onChange={(event) => {
+            setRecienActivada(event.target.checked)
+            onChange({ ...linea, esEscalera: event.target.checked })
+          }}
+        />
+        Escalera
+      </label>
+      {esEscalera ? (
+        <>
+          {linea.modalidad === 'DISTANCIA' ? (
+            <Campo label="Unidad si no se escribe">
+              <select value={linea.unidadDistancia} onChange={(event) => onChange({ ...linea, unidadDistancia: event.target.value })}>
+                <option value="KILOMETROS">Kilómetros</option>
+                <option value="METROS">Metros</option>
+              </select>
+            </Campo>
+          ) : null}
+          <Campo label="Escalera" error={escalones === null ? `No se entiende. Probá, por ejemplo, ${ejemplo}` : ''}>
+            <input
+              value={linea.escalera}
+              maxLength={300}
+              autoFocus={recienActivada}
+              placeholder={`${ejemplo} (el % es opcional)`}
+              onChange={(event) => onChange({ ...linea, escalera: event.target.value })}
+              onKeyDown={(event) => alPresionarEnter(event, { dentro: '.linea', destino: '.linea-observaciones' })}
+            />
+          </Campo>
+          {escalones?.length ? (
+            <ul className="escalones">
+              {escalones.map((escalon, posicion) => <li key={posicion}>{textoEscalon(escalon, linea.modalidad, calculo.peso)}</li>)}
+            </ul>
+          ) : null}
+          {calculo.advertencia ? <p className="aviso aviso-error">{calculo.advertencia}</p> : null}
+        </>
+      ) : null}
+      {linea.modalidad === 'REPETICIONES' && !esEscalera ? (
         <>
           <Campo label="Repeticiones">
             <input type="number" min="1" value={linea.repeticiones} onChange={(event) => onChange({ ...linea, repeticiones: Number(event.target.value) })} />
@@ -78,12 +135,12 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
           {calculo.advertencia ? <p className="aviso aviso-error">{calculo.advertencia}</p> : null}
         </>
       ) : null}
-      {linea.modalidad === 'TIEMPO' ? (
+      {linea.modalidad === 'TIEMPO' && !esEscalera ? (
         <Campo label={`Duración · ${textoTiempo(linea.duracionSegundos)}`}>
           <CamposSegundos segundos={linea.duracionSegundos} onChange={(duracionSegundos) => onChange({ ...linea, duracionSegundos })} />
         </Campo>
       ) : null}
-      {linea.modalidad === 'DISTANCIA' ? (
+      {linea.modalidad === 'DISTANCIA' && !esEscalera ? (
         <div className="dos">
           <Campo label="Distancia">
             <input type="number" min="0.01" step="0.01" value={linea.distancia} onChange={(event) => onChange({ ...linea, distancia: Number(event.target.value) })} />
@@ -96,6 +153,16 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
           </Campo>
         </div>
       ) : null}
+      <Campo label="Observaciones">
+        <input
+          className="linea-observaciones"
+          value={linea.observaciones}
+          maxLength={300}
+          placeholder="Opcional"
+          onChange={(event) => onChange({ ...linea, observaciones: event.target.value })}
+          onKeyDown={(event) => alPresionarEnter(event, { dentro: '.modulo', destino: '.autocomplete input' })}
+        />
+      </Campo>
       <div className="acciones">
         <button type="button" className="btn btn-ghost" onClick={onSubir}>Subir</button>
         <button type="button" className="btn btn-ghost" onClick={onBajar}>Bajar</button>
@@ -103,6 +170,14 @@ function LineaEjercicio({ linea, alumnoId, onChange, onQuitar, onSubir, onBajar 
       </div>
     </article>
   )
+}
+
+function escalonesDe(linea) {
+  return leerEscalera(linea.escalera, linea.modalidad, linea.unidadDistancia)
+}
+
+export function escaleraIncompleta(linea) {
+  return linea.esEscalera && !escalonesDe(linea)?.length
 }
 
 export function moduloVacio(numero) {
@@ -135,6 +210,9 @@ export function moduloDesdeApi(modulo) {
       unidadDistancia: ejercicio.unidadDistancia || 'KILOMETROS',
       porcentajeRm: ejercicio.porcentajeRm ?? '',
       pesoCalculado: ejercicio.pesoCalculado,
+      esEscalera: Boolean(ejercicio.escalera),
+      escalera: ejercicio.escalera || '',
+      observaciones: ejercicio.observaciones || '',
       advertencia: '',
     })),
   }
@@ -147,7 +225,10 @@ export function moduloParaApi(modulo) {
     descansoEjercicioSegundos: Number(modulo.descansoEjercicioSegundos),
     descansoRondaSegundos: Number(modulo.descansoRondaSegundos),
     ejercicios: modulo.ejercicios.map((linea) => {
-      const base = { ejercicioId: linea.ejercicioId, modalidad: linea.modalidad }
+      const base = { ejercicioId: linea.ejercicioId, modalidad: linea.modalidad, observaciones: linea.observaciones.trim() || null }
+      if (linea.esEscalera) {
+        return { ...base, escalera: escaleraParaApi(escalonesDe(linea) || []) }
+      }
       if (linea.modalidad === 'REPETICIONES') {
         return {
           ...base,

@@ -157,6 +157,10 @@ h2 { margin: 0; }
 .linea, .modulo-vista li { border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 12px; margin-top: 12px; }
 .modulo-vista header, .linea header, .modulo-vista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .modulo-vista ol { margin: 0; padding: 0; list-style: none; }
+.opcion { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; cursor: pointer; }
+.card .opcion input { width: 18px; height: 18px; min-height: 0; padding: 0; accent-color: var(--green); }
+.escalones, .modulo-vista .escalones { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.escalones li, .modulo-vista .escalones li { display: block; margin: 0; padding: 6px 12px; border: 1px solid var(--green); border-radius: 999px; font-size: 0.92rem; }
 .autocomplete { position: relative; }
 .autocomplete-lista { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; overflow: hidden; background: #050505; }
 .autocomplete-lista button { width: 100%; text-align: left; background: #050505; color: var(--white); border: 0; padding: 12px; display: flex; justify-content: space-between; cursor: pointer; }

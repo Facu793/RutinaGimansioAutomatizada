@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
-import ModuloEditor, { moduloDesdeApi, moduloParaApi, moduloVacio } from '../components/rutina/ModuloEditor'
+import ModuloEditor, { escaleraIncompleta, moduloDesdeApi, moduloParaApi, moduloVacio } from '../components/rutina/ModuloEditor'
 import { Aviso, Campo } from '../components/ui'
 
 export default function RutinaFormPage() {
@@ -87,6 +87,11 @@ export default function RutinaFormPage() {
     }
     if (modulos.some((modulo) => modulo.ejercicios.length === 0 || modulo.ejercicios.some((linea) => !linea.ejercicioId))) {
       setError('Cada módulo necesita al menos un ejercicio elegido del catálogo')
+      return
+    }
+    const pendiente = modulos.flatMap((modulo) => modulo.ejercicios).find(escaleraIncompleta)
+    if (pendiente) {
+      setError(`Revisá la escalera de ${pendiente.ejercicioNombre} o destildá "Escalera"`)
       return
     }
     setCargando(true)
