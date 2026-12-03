@@ -89,6 +89,24 @@ class RutinaServiceTest {
     }
 
     @Test
+    void guardaLaEscaleraConElRmYLasObservaciones() {
+        prepararAlumnoYEjercicio(new BigDecimal("100.00"));
+        when(rutinaRepository.save(any(Rutina.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        EjercicioRutinaRequest linea = new EjercicioRutinaRequest(
+                4L, ModalidadTrabajo.REPETICIONES, null, null, null, null, null, "8x50 4x70-75", "  Bajar lento ");
+        RutinaRequest base = solicitud(null, 3);
+        RutinaRequest request = new RutinaRequest(base.alumnoId(), base.nombre(), base.objetivo(), base.fechaInicio(),
+                base.fechaFin(), base.observaciones(), List.of(new ModuloRutinaRequest("Módulo 1", 3, 0, 60, List.of(linea))));
+
+        var ejercicio = rutinaService.crear(request).modulos().getFirst().ejercicios().getFirst();
+
+        assertEquals("8x50 4x70-75", ejercicio.escalera());
+        assertEquals(new BigDecimal("100.00"), ejercicio.rmEscalera());
+        assertEquals("Bajar lento", ejercicio.observaciones());
+        assertNull(ejercicio.repeticiones());
+    }
+
+    @Test
     void editarLaCopiaNoModificaLaRutinaOriginal() {
         Rutina original = rutinaConRondas(1L, 5);
         Rutina copia = rutinaConRondas(2L, 5);
@@ -195,7 +213,9 @@ class RutinaServiceTest {
                                 null,
                                 null,
                                 null,
-                                porcentaje
+                                porcentaje,
+                                null,
+                                null
                         ))
                 ))
         );

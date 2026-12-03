@@ -133,7 +133,9 @@ class PlantillaServiceTest {
                                 null,
                                 null,
                                 null,
-                                new BigDecimal("80")
+                                new BigDecimal("80"),
+                                null,
+                                null
                         ))
                 ))
         );

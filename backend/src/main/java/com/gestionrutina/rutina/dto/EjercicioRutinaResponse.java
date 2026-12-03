@@ -18,6 +18,9 @@ public record EjercicioRutinaResponse(
         BigDecimal distancia,
         UnidadDistancia unidadDistancia,
         BigDecimal porcentajeRm,
-        BigDecimal pesoCalculado
+        BigDecimal pesoCalculado,
+        String escalera,
+        BigDecimal rmEscalera,
+        String observaciones
 ) {
 }

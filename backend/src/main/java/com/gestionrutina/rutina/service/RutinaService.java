@@ -145,6 +145,11 @@ public class RutinaService {
         linea.setRepeticiones(request.repeticiones());
         linea.setDuracionSegundos(request.duracionSegundos());
         linea.setUnidadDistancia(request.unidadDistancia());
+        linea.setObservaciones(request.observaciones());
+        if (request.escalera() != null) {
+            linea.setEscalera(request.escalera());
+            linea.setRmEscalera(pesos.get(ejercicio.getId()));
+        }
         if (request.distancia() != null) {
             linea.setDistancia(request.distancia().setScale(2, RoundingMode.HALF_UP));
         }
@@ -268,7 +273,10 @@ public class RutinaService {
                 linea.getDistancia(),
                 linea.getUnidadDistancia(),
                 linea.getPorcentajeRm(),
-                linea.getPesoCalculado()
+                linea.getPesoCalculado(),
+                linea.getEscalera(),
+                linea.getRmEscalera(),
+                linea.getObservaciones()
         );
     }
 

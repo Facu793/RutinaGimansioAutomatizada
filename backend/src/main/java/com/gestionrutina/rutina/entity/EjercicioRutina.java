@@ -56,6 +56,15 @@ public class EjercicioRutina {
     @Column(name = "peso_calculado", precision = 6, scale = 2)
     private BigDecimal pesoCalculado;
 
+    @Column(length = 300)
+    private String escalera;
+
+    @Column(name = "rm_escalera", precision = 6, scale = 2)
+    private BigDecimal rmEscalera;
+
+    @Column(length = 300)
+    private String observaciones;
+
     public EjercicioRutina() {
     }
 
@@ -145,5 +154,29 @@ public class EjercicioRutina {
 
     public void setPesoCalculado(BigDecimal pesoCalculado) {
         this.pesoCalculado = pesoCalculado;
+    }
+
+    public String getEscalera() {
+        return escalera;
+    }
+
+    public void setEscalera(String escalera) {
+        this.escalera = escalera;
+    }
+
+    public BigDecimal getRmEscalera() {
+        return rmEscalera;
+    }
+
+    public void setRmEscalera(BigDecimal rmEscalera) {
+        this.rmEscalera = rmEscalera;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
     }
 }

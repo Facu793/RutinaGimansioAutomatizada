@@ -58,6 +58,15 @@ class GeneradorPdfRutinaTest {
         assertTrue(texto.contains("45 seg"));
         assertTrue(texto.contains("Cinta"));
         assertTrue(texto.contains("1 km"));
+        assertTrue(texto.contains("Obs.: Bajar lento"));
+        assertTrue(texto.contains("8 al 50%"));
+        assertTrue(texto.contains("50 kg"));
+        assertTrue(texto.contains("4 al 70 a 75%"));
+        assertTrue(texto.contains("70 a 75 kg"));
+        assertTrue(texto.contains("1 min 30 seg al 60%"));
+        assertTrue(texto.contains("20 seg"));
+        assertTrue(texto.contains("400 m al 55%"));
+        assertTrue(texto.contains("1,5 km"));
         assertTrue(texto.contains("Llevar agua"));
     }
 
@@ -85,7 +94,10 @@ class GeneradorPdfRutinaTest {
                         List.of(
                                 linea(1, "Press banca", "Pecho", ModalidadTrabajo.REPETICIONES, 8, null, null, null, new BigDecimal("80.0"), new BigDecimal("80.00")),
                                 linea(2, "Plancha", "Abdominales", ModalidadTrabajo.TIEMPO, null, 45, null, null, null, null),
-                                linea(3, "Cinta", "Cardio", ModalidadTrabajo.DISTANCIA, null, null, new BigDecimal("1.00"), UnidadDistancia.KILOMETROS, null, null)
+                                linea(3, "Cinta", "Cardio", ModalidadTrabajo.DISTANCIA, null, null, new BigDecimal("1.00"), UnidadDistancia.KILOMETROS, null, null),
+                                linea(4, "Back Squat", "Piernas", ModalidadTrabajo.REPETICIONES, null, null, null, null, null, null),
+                                linea(5, "Wall Sit", "Piernas", ModalidadTrabajo.TIEMPO, null, null, null, null, null, null),
+                                linea(6, "Trineo", "Piernas", ModalidadTrabajo.DISTANCIA, null, null, null, null, null, null)
                         )
                 )),
                 List.of()
@@ -117,7 +129,14 @@ class GeneradorPdfRutinaTest {
                 distancia,
                 unidad,
                 porcentaje,
-                peso
+                peso,
+                repeticiones != null || duracion != null || distancia != null ? null : switch (modalidad) {
+                    case REPETICIONES -> "8x50 4x70-75 2";
+                    case TIEMPO -> "90sx60 20s";
+                    case DISTANCIA -> "400mx55 1.5km";
+                },
+                new BigDecimal("100"),
+                orden == 1 ? "Bajar lento" : null
         );
     }
 }

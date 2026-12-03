@@ -3,7 +3,10 @@ package com.gestionrutina.rutina.pdf;
 import com.gestionrutina.rutina.dto.EjercicioRutinaResponse;
 import com.gestionrutina.rutina.dto.ModuloRutinaResponse;
 import com.gestionrutina.rutina.dto.RutinaResponse;
+import com.gestionrutina.rutina.entity.ModalidadTrabajo;
 import com.gestionrutina.rutina.entity.UnidadDistancia;
+import com.gestionrutina.rm.CalculadoraRm;
+import com.gestionrutina.rutina.service.Escalera;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
@@ -26,6 +29,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class GeneradorPdfRutina {
@@ -162,7 +166,16 @@ public class GeneradorPdfRutina {
             tabla.addCell(dato(String.valueOf(ejercicio.orden())));
             tabla.addCell(dato(ejercicio.ejercicioNombre()));
             tabla.addCell(dato(ejercicio.categoriaNombre()));
-            tabla.addCell(dato(trabajo(ejercicio)));
+            PdfPCell trabajo = dato(trabajo(ejercicio));
+            if (ejercicio.escalera() != null) {
+                trabajo.setLeading(0, 1.4f);
+            }
+            tabla.addCell(trabajo);
+            if (ejercicio.observaciones() != null) {
+                PdfPCell nota = dato("Obs.: " + ejercicio.observaciones());
+                nota.setColspan(4);
+                tabla.addCell(nota);
+            }
         }
         return tabla;
     }
@@ -176,11 +189,42 @@ public class GeneradorPdfRutina {
     }
 
     private String trabajo(EjercicioRutinaResponse ejercicio) {
+        if (ejercicio.escalera() != null) {
+            return escalera(ejercicio);
+        }
         return switch (ejercicio.modalidad()) {
             case REPETICIONES -> repeticiones(ejercicio);
             case TIEMPO -> tiempo(ejercicio.duracionSegundos());
-            case DISTANCIA -> distancia(ejercicio);
+            case DISTANCIA -> distancia(ejercicio.distancia(), ejercicio.unidadDistancia());
         };
+    }
+
+    private String escalera(EjercicioRutinaResponse ejercicio) {
+        return Escalera.leer(ejercicio.escalera(), ejercicio.modalidad()).orElseThrow().stream()
+                .map(escalon -> escalon(escalon, ejercicio))
+                .collect(Collectors.joining("\n"));
+    }
+
+    private String escalon(Escalera.Escalon escalon, EjercicioRutinaResponse ejercicio) {
+        BigDecimal rm = ejercicio.rmEscalera();
+        String valor = switch (ejercicio.modalidad()) {
+            case REPETICIONES -> numero(escalon.valor());
+            case TIEMPO -> tiempo(escalon.valor().intValueExact());
+            case DISTANCIA -> distancia(escalon.valor(), escalon.unidad());
+        };
+        if (escalon.desde() == null) {
+            return ejercicio.modalidad() == ModalidadTrabajo.REPETICIONES ? valor + " repeticiones" : valor;
+        }
+        String texto = valor + " al " + rango(escalon.desde(), escalon.hasta()) + "%";
+        if (rm == null) {
+            return texto;
+        }
+        BigDecimal hasta = escalon.hasta() == null ? null : CalculadoraRm.pesoRecomendado(rm, escalon.hasta());
+        return texto + " · " + rango(CalculadoraRm.pesoRecomendado(rm, escalon.desde()), hasta) + " kg";
+    }
+
+    private String rango(BigDecimal desde, BigDecimal hasta) {
+        return hasta == null ? numero(desde) : numero(desde) + " a " + numero(hasta);
     }
 
     private String repeticiones(EjercicioRutinaResponse ejercicio) {
@@ -194,9 +238,8 @@ public class GeneradorPdfRutina {
         return texto;
     }
 
-    private String distancia(EjercicioRutinaResponse ejercicio) {
-        String unidad = ejercicio.unidadDistancia() == UnidadDistancia.KILOMETROS ? "km" : "m";
-        return numero(ejercicio.distancia()) + " " + unidad;
+    private String distancia(BigDecimal distancia, UnidadDistancia unidad) {
+        return numero(distancia) + " " + (unidad == UnidadDistancia.KILOMETROS ? "km" : "m");
     }
 
     private String tiempo(Integer segundos) {

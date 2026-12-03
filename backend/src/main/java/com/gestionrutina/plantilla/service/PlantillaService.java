@@ -1,6 +1,7 @@
 package com.gestionrutina.plantilla.service;
 
 import com.gestionrutina.common.TextoBusqueda;
+import com.gestionrutina.common.exception.PeticionInvalidaException;
 import com.gestionrutina.common.exception.RecursoNoEncontradoException;
 import com.gestionrutina.common.exception.ReglaDeNegocioException;
 import com.gestionrutina.ejercicio.entity.Ejercicio;
@@ -112,6 +113,9 @@ public class PlantillaService {
             int ordenEjercicio = 1;
             for (EjercicioRutinaRequest ejercicioRequest : moduloRequest.ejercicios()) {
                 EjercicioRutinaReglas.validar(moduloRequest.nombre(), ordenEjercicio, ejercicioRequest);
+                if (ejercicioRequest.escalera() != null) {
+                    throw new PeticionInvalidaException("Las plantillas no admiten escaleras");
+                }
                 modulo.agregarEjercicio(crearLinea(ejercicioRequest, ordenEjercicio));
                 ordenEjercicio++;
             }

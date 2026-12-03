@@ -15,10 +15,24 @@ public final class EjercicioRutinaReglas {
 
     public static void validar(String modulo, int posicion, EjercicioRutinaRequest request) {
         String contexto = modulo + ", ejercicio " + posicion;
+        if (request.escalera() != null) {
+            validarEscalera(contexto, request);
+            return;
+        }
         switch (request.modalidad()) {
             case REPETICIONES -> validarRepeticiones(contexto, request);
             case TIEMPO -> validarTiempo(contexto, request);
             case DISTANCIA -> validarDistancia(contexto, request);
+        }
+    }
+
+    private static void validarEscalera(String contexto, EjercicioRutinaRequest request) {
+        if (request.repeticiones() != null || request.porcentajeRm() != null || request.duracionSegundos() != null
+                || request.distancia() != null || request.unidadDistancia() != null) {
+            throw new PeticionInvalidaException(contexto + ": la escalera lleva sus propios valores y porcentajes");
+        }
+        if (Escalera.leer(request.escalera(), request.modalidad()).isEmpty()) {
+            throw new PeticionInvalidaException(contexto + ": la escalera no es válida para esa modalidad");
         }
     }
 
